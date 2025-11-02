@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeu de course simple</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #333;
+  }
+
+  #gameArea {
+    width: 400px;
+    height: 600px;
+    background: #555;
+    margin: 30px auto;
+    position: relative;
+    border: 4px solid #222;
+    overflow: hidden;
+  }
+
+  .road-line {
+    position: absolute;
+    width: 10px;
+    height: 80px;
+    background: white;
+    left: 195px;
+    animation: moveLine 1s linear infinite;
+  }
+
+  @keyframes moveLine {
+    from { top: -80px; }
+    to { top: 600px; }
+  }
+
+  #car {
+    width: 50px;
+    height: 90px;
+    background: red;
+    position: absolute;
+    bottom: 20px;
+    left: 175px;
+    border-radius: 5px;
+  }
+
+  .enemy {
+    width: 50px;
+    height: 90px;
+    background: yellow;
+    position: absolute;
+    top: -100px;
+    border-radius: 5px;
+  }
+
+  #score {
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 20px;
+    position: absolute;
+    top: 10px;
+    left: 10px;
+  }
+
+  #gameOver {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    top: 50%;
+    color: white;
+    font-size: 32px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+  <div id="gameArea">
+    <div id="score">Score : 0</div>
+    <div id="car"></div>
+    <div id="gameOver">💥 GAME OVER 💥<br><small>Appuie sur Espace pour rejouer</small></div>
+  </div>
+
+<script>
+const gameArea = document.getElementById("gameArea");
+const car = document.getElementById("car");
+const scoreDisplay = document.getElementById("score");
+const gameOverText = document.getElementById("gameOver");
+
+let carX = 175;
+let score = 0;
+let gameRunning = true;
+
+let enemies = [];
+
+function createEnemy() {
+  const enemy = document.createElement("div");
+  enemy.classList.add("enemy");
+  enemy.style.left = Math.floor(Math.random() * 350) + "px";
+  gameArea.appendChild(enemy);
+  enemies.push(enemy);
+}
+
+function moveEnemies() {
+  enemies.forEach((enemy, index) => {
+    let top = parseInt(window.getComputedStyle(enemy).getPropertyValue("top"));
+    if (top > 600) {
+      enemy.remove();
+      enemies.splice(index, 1);
+      score++;
+      scoreDisplay.textContent = "Score : " + score;
+    } else {
+      enemy.style.top = top + 5 + "px";
+    }
+
+    // Collision
+    let carRect = car.getBoundingClientRect();
+    let enemyRect = enemy.getBoundingClientRect();
+    if (
+      carRect.left < enemyRect.left + enemyRect.width &&
+      carRect.left + carRect.width > enemyRect.left &&
+      carRect.top < enemyRect.top + enemyRect.height &&
+      carRect.height + carRect.top > enemyRect.top
+    ) {
+      gameOver();
+    }
+  });
+}
+
+function gameOver() {
+  gameRunning = false;
+  gameOverText.style.display = "block";
+}
+
+function restart() {
+  enemies.forEach(e => e.remove());
+  enemies = [];
+  score = 0;
+  scoreDisplay.textContent = "Score : 0";
+  carX = 175;
+  car.style.left = carX + "px";
+  gameOverText.style.display = "none";
+  gameRunning = true;
+  loop();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" && carX > 0) {
+    carX -= 20;
+  } else if (e.key === "ArrowRight" && carX < 350) {
+    carX += 20;
+  } else if (e.code === "Space" && !gameRunning) {
+    restart();
+  }
+  car.style.left = carX + "px";
+});
+
+function loop() {
+  if (!gameRunning) return;
+  if (Math.random() < 0.03) createEnemy();
+  moveEnemies();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>

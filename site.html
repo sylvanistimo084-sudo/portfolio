@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bijoux — Boutique</title>
+  <meta name="description" content="Boutique de bijoux responsive — exemple HTML + CSS + JS" />
+  <style>
+    /* --------- Reset minimal --------- */
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;line-height:1.4;color:#111;background:#fafafa;-webkit-font-smoothing:antialiased}
+    img{max-width:100%;display:block}
+    a{text-decoration:none;color:inherit}
+
+    /* --------- Layout --------- */
+    .container{max-width:1200px;margin:0 auto;padding:1.25rem}
+    header{background:#111;color:#fff;position:sticky;top:0;z-index:50}
+    .nav-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1.25rem}
+    .brand{display:flex;align-items:center;gap:.6rem;font-weight:700;letter-spacing:.6px}
+    .brand .logo{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,#e6b89c,#b67a6b);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+    nav.desktop{display:flex;gap:.9rem;align-items:center}
+    .nav-link{padding:.35rem .6rem;border-radius:6px;transition:background .15s}
+    .nav-link:hover{background:rgba(255,255,255,0.06)}
+
+    /* Hamburger (mobile) */
+    .hamburger{display:none;background:none;border:0;color:inherit;font-size:1.25rem}
+    .badge{background:#ff5a5f;color:#fff;padding:.18rem .45rem;border-radius:999px;font-weight:600;font-size:.8rem;margin-left:.35rem}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:2rem;align-items:center;padding:2.5rem 0}
+    .hero-left h1{font-size:clamp(1.6rem,3.6vw,2.6rem);margin:0 0 .6rem}
+    .hero-left p{margin:0 0 1rem;color:#444}
+    .cta-row{display:flex;gap:.75rem}
+    .btn{display:inline-flex;align-items:center;gap:.6rem;padding:.6rem .9rem;border-radius:10px;border:0;cursor:pointer}
+    .btn-primary{background:#b67a6b;color:#fff;box-shadow:0 8px 18px rgba(182,122,107,.08)}
+    .btn-outline{background:transparent;border:1px solid #bfbfbf;color:#111}
+
+    .hero-right .hero-card{background:#fff;border-radius:12px;padding:1rem;box-shadow:0 10px 30px rgba(16,24,40,.06);text-align:center}
+
+    /* Grid products */
+    .catalog{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.6rem}
+    .product{background:#fff;border-radius:12px;padding:1rem;box-shadow:0 6px 18px rgba(16,24,40,.04);display:flex;flex-direction:column;gap:.7rem}
+    .product .imgwrap{aspect-ratio:1/1;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff,#f7f7f7)}
+    .product h3{font-size:1rem;margin:.2rem 0 .1rem}
+    .price{font-weight:700;color:#b67a6b}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+    .small{font-size:.85rem;color:#666}
+
+    /* Footer */
+    footer{padding:2rem 0;margin-top:2rem;color:#444}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+
+    /* Modals */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:1.2rem;z-index:60}
+    .overlay.active{display:flex}
+    .modal{background:#fff;border-radius:12px;max-width:880px;width:100%;padding:1rem;max-height:90vh;overflow:auto}
+
+    /* Cart */
+    .cart-summary{min-width:300px;background:#fff;border-radius:12px;padding:1rem;box-shadow:0 10px 20px rgba(0,0,0,.06)}
+    .cart-list{display:flex;flex-direction:column;gap:.75rem;margin-top:.6rem}
+    .cart-item{display:flex;gap:.6rem;align-items:center}
+    .qty{display:inline-flex;gap:.35rem;align-items:center}
+
+    /* Responsive */
+    @media (max-width:1024px){
+      .catalog{grid-template-columns:repeat(3,1fr)}
+      .hero{grid-template-columns:1fr}
+      .hero-right{order:-1}
+    }
+    @media (max-width:768px){
+      nav.desktop{display:none}
+      .hamburger{display:inline-flex}
+      .catalog{grid-template-columns:repeat(2,1fr)}
+      .hero-left h1{font-size:1.5rem}
+    }
+    @media (max-width:420px){
+      .catalog{grid-template-columns:1fr}
+      .grid-3{grid-template-columns:1fr}
+      .nav-row{padding:.6rem}
+    }
+
+    /* Small niceties */
+    .muted{color:#666}
+    .price-old{text-decoration:line-through;color:#aaa;font-weight:600;margin-left:.5rem;font-size:.9rem}
+    input,button,select,textarea{font:inherit}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <header aria-label="En-tête du site">
+    <div class="nav-row container">
+      <div class="brand" aria-hidden="false">
+        <div class="logo" aria-hidden="true">B</div>
+        <div>
+          <div style="font-size:.95rem">Bijoux</div>
+          <div style="font-size:.74rem;color:#d1c7c4;margin-top:.1rem">Créations & élégance</div>
+        </div>
+      </div>
+
+      <nav class="desktop" aria-label="Navigation principale">
+        <a class="nav-link" href="#collections">Collections</a>
+        <a class="nav-link" href="#nouveautes">Nouveautés</a>
+        <a class="nav-link" href="#about">À propos</a>
+        <button id="openCartBtn" class="nav-link" aria-controls="cart" aria-expanded="false">Panier <span id="cartCount" class="badge">0</span></button>
+      </nav>
+
+      <div style="display:flex;align-items:center;gap:.6rem">
+        <button class="hamburger" id="openMenuBtn" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobileMenu" style="display:none;background:#0f1720;color:#fff;padding:1rem">
+      <div class="container" style="display:flex;flex-direction:column;gap:.6rem">
+        <a href="#collections" style="color:inherit">Collections</a>
+        <a href="#nouveautes" style="color:inherit">Nouveautés</a>
+        <a href="#about" style="color:inherit">À propos</a>
+        <button id="openCartBtnMobile" style="margin-top:.6rem">Voir le panier</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="mainContent">
+    <!-- Hero -->
+    <section class="hero" aria-label="Bannière principale">
+      <div class="hero-left">
+        <h1>Bijoux artisanaux — élégance intemporelle</h1>
+        <p>Découvrez des colliers, bagues et bracelets faits main. Livraison rapide & emballage cadeau offert.</p>
+        <div class="cta-row">
+          <button class="btn btn-primary" onclick="scrollToCatalog()">Voir la collection</button>
+          <button class="btn btn-outline" onclick="openQuickView(firstProductId)">Découvrir un produit</button>
+        </div>
+        <p style="margin-top:.9rem" class="muted">Paiement sécurisé — Retours 14 jours</p>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-card">
+          <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=800&auto=format&fit=crop&crop=entropy" alt="Collier artisan" style="border-radius:8px;height:260px;object-fit:cover">
+          <div style="margin-top:.9rem">
+            <strong>Collier Élégance Rose</strong>
+            <div class="muted">À partir de <span class="price">42€</span></div>
+            <div style="margin-top:.6rem"><small class="muted">Quantité limitée</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog -->
+    <section id="collections" aria-label="Produits">
+      <h2 style="margin:1.2rem 0 .2rem">Collections populaires</h2>
+      <p class="muted" style="margin:0 0 1rem">Produits sélectionnés pour leur qualité et design.</p>
+
+      <div id="catalog" class="catalog" role="list">
+        <!-- Produits injectés par JS -->
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer aria-label="Pied de page">
+      <div class="container">
+        <div class="grid-3">
+          <div>
+            <h3>Bijoux</h3>
+            <p class="muted">Créations artisanales — faits avec soin.</p>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <p class="muted">hello@bijoux<br>+237 692199875</p>
+          </div>
+          <div>
+            <h4>À propos</h4>
+            <p class="muted">Expédition internationale — Service client 7j/7.</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Overlays: product quickview & cart & checkout -->
+  <div id="overlayProduct" class="overlay" role="dialog" aria-hidden="true" aria-modal="true">
+    <div class="modal" id="productModal">
+      <button aria-label="Fermer" onclick="closeProduct()" style="float:right;background:none;border:0;font-size:1.2rem">✕</button>
+      <div id="productDetails"></div>
+    </div>
+  </div>
+
+  <div id="overlayCart" class="overlay" role="dialog" aria-hidden="true" aria-modal="true">
+    <div class="modal cart-summary" id="cart">
+      <button aria-label="Fermer" onclick="closeCart()" style="float:right;background:none;border:0;font-size:1.2rem">✕</button>
+      <h3>Votre panier</h3>
+      <div id="cartItems" class="cart-list" role="list"></div>
+      <div style="margin-top:.8rem;display:flex;justify-content:space-between;align-items:center">
+        <div><strong>Total:</strong> <span id="cartTotal">0€</span></div>
+        <div style="display:flex;gap:.6rem">
+          <button class="btn btn-outline" onclick="clearCart()">Vider</button>
+          <button class="btn btn-primary" onclick="openCheckout()">Commander</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="overlayCheckout" class="overlay" role="dialog" aria-hidden="true" aria-modal="true">
+    <div class="modal" id="checkoutModal">
+      <button aria-label="Fermer" onclick="closeCheckout()" style="float:right;background:none;border:0;font-size:1.2rem">✕</button>
+      <h3>Finaliser la commande</h3>
+      <form id="checkoutForm" onsubmit="submitOrder(event)" style="display:grid;gap:.6rem;max-width:560px">
+        <label>Nom complet <input required name="name" placeholder="Ex: Timo Touoppi" /></label>
+        <label>Email <input required type="email" name="email" placeholder="exemple@mail.com" /></label>
+        <label>Adresse <input required name="address" placeholder="Rue, Ville, Pays" /></label>
+        <label>Mode de paiement
+          <select name="payment" required>
+            <option value="card">Carte</option>
+            <option value="mobile">Mobile money</option>
+            <option value="paypal">PayPal</option>
+          </select>
+        </label>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end">
+          <button type="button" class="btn btn-outline" onclick="closeCheckout()">Annuler</button>
+          <button class="btn btn-primary" type="submit">Payer</button>
+        </div>
+      </form>
+      <div id="orderMsg" style="display:none;margin-top:1rem"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ========= Exemple de catalogue (données) ========= */
+    const products = [
+      { id: 'p1', title: 'Collier Élégance Rose', price: 42, old: 58, img: 'https://images.unsplash.com/photo-1520975911197-6f44e7a72b6f?q=80&w=800&auto=format&fit=crop&crop=entropy', desc: 'Collier plaqué or, perles fines, design élégant.' },
+      { id: 'p2', title: 'Bague Minimaliste', price: 28, old: null, img: 'https://images.unsplash.com/photo-1580606541228-0f744f10f6b9?q=80&w=800&auto=format&fit=crop&crop=entropy', desc: 'Bague en argent 925, finition polie.' },
+      { id: 'p3', title: 'Bracelet Charme', price: 35, old: 44, img: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?q=80&w=800&auto=format&fit=crop&crop=entropy', desc: 'Bracelet ajustable, perles et fermoir solide.' },
+      { id: 'p4', title: 'Boucles Lune', price: 30, old: null, img: 'https://images.unsplash.com/photo-1549887534-9b6c1b2c2461?q=80&w=800&auto=format&fit=crop&crop=entropy', desc: 'Boucles d\'oreilles en forme de lune, légères.' },
+      { id: 'p5', title: 'Collier Vintage', price: 54, old: 69, img: 'https://images.unsplash.com/photo-1519741490268-1c05a3f9b6b8?q=80&w=800&auto=format&fit=crop&crop=entropy', desc: 'Chaîne vintage, ton doré antique.' },
+      { id: 'p6', title: 'Bague Éclat', price: 65, old: 78, img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=800&auto=format&fit=crop&crop=entropy', desc: 'Pierre synthétique taille princesse.' },
+      { id: 'p7', title: 'Bracelet Tressé', price: 22, old: null, img: 'https://images.unsplash.com/photo-1523381219239-0a1f0c86b0f7?q=80&w=800&auto=format&fit=crop&crop=entropy', desc: 'Tressage en fil de coton et éléments métalliques.' },
+      { id: 'p8', title: 'Pendeloque Cristal', price: 48, old: 59, img: 'https://images.unsplash.com/photo-1526178612377-6d2b9ecfa1c9?q=80&w=800&auto=format&fit=crop&crop=entropy', desc: 'Pendentif cristal taillé, livret d\'entretien inclus.' },
+    ];
+
+    /* ========= Etat du panier ========= */
+    const CART_KEY = 'bijoux_cart_v1';
+    let cart = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+    let firstProductId = products[0].id;
+
+    /* ========= Utilitaires ========= */
+    const formatPrice = v => `${v}€`;
+    const saveCart = () => {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      updateCartCount();
+    };
+    const cartTotal = () => {
+      return Object.entries(cart).reduce((sum, [id, qty]) => {
+        const p = products.find(x => x.id === id);
+        return sum + (p ? p.price * qty : 0);
+      }, 0);
+    };
+    const updateCartCount = () => {
+      const count = Object.values(cart).reduce((s,n) => s + n, 0);
+      document.getElementById('cartCount').textContent = count;
+      document.querySelectorAll('[aria-controls="cart"]').forEach(el => {
+        el.setAttribute('aria-expanded', 'false');
+      });
+    };
+
+    /* ========= Rendu catalogue ========= */
+    function renderCatalog(){
+      const container = document.getElementById('catalog');
+      container.innerHTML = '';
+      products.forEach(p => {
+        const card = document.createElement('article');
+        card.className = 'product';
+        card.setAttribute('role','listitem');
+        card.innerHTML = `
+          <div class="imgwrap" aria-hidden="false">
+            <img src="${p.img}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover">
+          </div>
+          <div>
+            <h3>${p.title}</h3>
+            <div class="small muted">${p.desc}</div>
+            <div style="margin-top:.6rem;display:flex;align-items:center;gap:.5rem">
+              <div class="price">${formatPrice(p.price)}</div>
+              ${p.old ? `<div class="price-old">${formatPrice(p.old)}</div>` : ''}
+            </div>
+          </div>
+          <div class="meta">
+            <button class="btn btn-outline" onclick="openQuickView('${p.id}')">Voir</button>
+            <div style="display:flex;gap:.6rem;align-items:center">
+              <button class="btn" onclick="addToCart('${p.id}')">Ajouter</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    /* ========= Quick view produit ========= */
+    function openQuickView(id){
+      const p = products.find(x => x.id === id);
+      if(!p) return;
+      firstProductId = id;
+      const d = document.getElementById('productDetails');
+      d.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div><img src="${p.img}" alt="${p.title}" style="width:100%;border-radius:8px"></div>
+          <div>
+            <h3>${p.title}</h3>
+            <p class="muted">${p.desc}</p>
+            <div style="margin:.6rem 0"><strong class="price">${formatPrice(p.price)}</strong> ${p.old ? `<span class="price-old">${formatPrice(p.old)}</span>` : ''}</div>
+            <label>Quantité <input id="qtySelect" type="number" value="1" min="1" style="width:80px;padding:.35rem;border-radius:6px;border:1px solid #eee"></label>
+            <div style="margin-top:1rem;display:flex;gap:.6rem">
+              <button class="btn btn-primary" onclick="addToCart('${p.id}', parseInt(document.getElementById('qtySelect').value) || 1)">Ajouter au panier</button>
+              <button class="btn btn-outline" onclick="closeProduct()">Fermer</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('overlayProduct').classList.add('active');
+      document.getElementById('overlayProduct').setAttribute('aria-hidden','false');
+      document.getElementById('productModal').focus();
+    }
+
+    function closeProduct(){
+      document.getElementById('overlayProduct').classList.remove('active');
+      document.getElementById('overlayProduct').setAttribute('aria-hidden','true');
+    }
+
+    /* ========= Panier ========= */
+    function addToCart(id, qty = 1){
+      cart[id] = (cart[id] || 0) + qty;
+      saveCart();
+      renderCart();
+      // Small visual feedback
+      const btn = document.getElementById('openCartBtn');
+      btn && (btn.animate ? btn.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:250}) : null);
+    }
+
+    function renderCart(){
+      const container = document.getElementById('cartItems');
+      container.innerHTML = '';
+      if(Object.keys(cart).length === 0){
+        container.innerHTML = '<div class="muted">Votre panier est vide.</div>';
+      } else {
+        for(const [id, qty] of Object.entries(cart)){
+          const p = products.find(x => x.id === id);
+          if(!p) continue;
+          const item = document.createElement('div');
+          item.className = 'cart-item';
+          item.innerHTML = `
+            <img src="${p.img}" alt="${p.title}" style="width:56px;height:56px;border-radius:8px;object-fit:cover">
+            <div style="flex:1">
+              <div style="font-weight:600">${p.title}</div>
+              <div class="small muted">${formatPrice(p.price)} x ${qty} = <strong>${formatPrice(p.price * qty)}</strong></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:.3rem;align-items:flex-end">
+              <div class="qty">
+                <button onclick="changeQty('${id}', ${Math.max(0, qty-1)})" aria-label="Réduire">−</button>
+                <div style="padding:.25rem .5rem;border-radius:6px;border:1px solid #eee">${qty}</div>
+                <button onclick="changeQty('${id}', ${qty+1})" aria-label="Augmenter">+</button>
+              </div>
+              <button onclick="removeFromCart('${id}')" style="background:none;border:0;color:#b67a6b">Supprimer</button>
+            </div>
+          `;
+          container.appendChild(item);
+        }
+      }
+      document.getElementById('cartTotal').textContent = formatPrice(cartTotal());
+      updateCartCount();
+    }
+
+    function changeQty(id, qty){
+      if(qty <= 0){ delete cart[id]; } else cart[id] = qty;
+      saveCart();
+      renderCart();
+    }
+
+    function removeFromCart(id){
+      delete cart[id];
+      saveCart();
+      renderCart();
+    }
+
+    function clearCart(){
+      cart = {};
+      saveCart();
+      renderCart();
+    }
+
+    /* ========= Cart overlay control ========= */
+    function openCart(){
+      renderCart();
+      document.getElementById('overlayCart').classList.add('active');
+      document.getElementById('overlayCart').setAttribute('aria-hidden','false');
+      document.getElementById('openCartBtn')?.setAttribute('aria-expanded','true');
+    }
+    function closeCart(){
+      document.getElementById('overlayCart').classList.remove('active');
+      document.getElementById('overlayCart').setAttribute('aria-hidden','true');
+      document.getElementById('openCartBtn')?.setAttribute('aria-expanded','false');
+    }
+
+    /* ========= Checkout ========= */
+    function openCheckout(){
+      closeCart();
+      document.getElementById('overlayCheckout').classList.add('active');
+      document.getElementById('overlayCheckout').setAttribute('aria-hidden','false');
+    }
+    function closeCheckout(){
+      document.getElementById('overlayCheckout').classList.remove('active');
+      document.getElementById('overlayCheckout').setAttribute('aria-hidden','true');
+    }
+    function submitOrder(e){
+      e.preventDefault();
+      // Simuler envoi
+      const form = e.target;
+      const data = Object.fromEntries(new FormData(form).entries());
+      // Simulated order id
+      const orderId = 'CMD' + Math.floor(Math.random()*900000 + 100000);
+      // Clear cart after "paiement"
+      clearCart();
+      form.style.display = 'none';
+      const msg = document.getElementById('orderMsg');
+      msg.style.display = 'block';
+      msg.innerHTML = `<div><strong>Merci ${data.name} !</strong><p>Votre commande ${orderId} a été reçue. Un e-mail de confirmation a été envoyé à ${data.email}.</p></div>`;
+    }
+
+    /* ========= UI small actions ========= */
+    document.getElementById('openCartBtn').addEventListener('click', openCart);
+    document.getElementById('openCartBtnMobile').addEventListener('click', openCart);
+    document.getElementById('openMenuBtn').addEventListener('click', () => {
+      const m = document.getElementById('mobileMenu');
+      const expanded = m.style.display !== 'none';
+      m.style.display = expanded ? 'none' : 'block';
+      document.getElementById('openMenuBtn').setAttribute('aria-expanded', String(!expanded));
+    });
+
+    // Close overlays on Esc
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape'){
+        closeProduct(); closeCart(); closeCheckout();
+      }
+    });
+
+    // Scroll to catalog
+    function scrollToCatalog(){ document.getElementById('collections').scrollIntoView({behavior:'smooth'}); }
+
+    // Init
+    let firstProductId = products[0].id;
+    renderCatalog();
+    renderCart();
+    saveCart(); // ensure count updated
+  </script>
+</body>
+</html>
